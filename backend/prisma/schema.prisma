@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  products Product[]
+}
+
+model Product {
+  id             Int             @id @default(autoincrement())
+  name           String
+  price          Int
+  categoryId     Int
+  category       Category        @relation(fields: [categoryId], references: [id])
+  modifierGroups ModifierGroup[]
+}
+
+model ModifierGroup {
+  id        Int        @id @default(autoincrement())
+  name      String
+  required  Boolean    @default(false)
+  multiple  Boolean    @default(false)
+  products  Product[]
+  modifiers Modifier[]
+}
+
+model Modifier {
+  id              Int           @id @default(autoincrement())
+  name            String
+  extraPrice      Int           @default(0)
+  modifierGroupId Int
+  modifierGroup   ModifierGroup @relation(fields: [modifierGroupId], references: [id])
+}
+
+model CashierShift {
+  id           Int           @id @default(autoincrement())
+  cashierName  String
+  openingCash  Int
+  closingCash  Int?
+  status       String        @default("OPEN")
+  openedAt     DateTime      @default(now())
+  closedAt     DateTime?
+  transactions Transaction[]
+}
+
+model Transaction {
+  id            Int                 @id @default(autoincrement())
+  invoiceNo     String              @unique
+  customerName  String
+  orderType     String              @default("DINE_IN")
+  tableNo       String?
+  totalAmount   Int
+  paymentMethod String
+  paymentStatus String              @default("PAID")
+  qrisPayload   String?
+  shiftId       Int?
+  shift         CashierShift?       @relation(fields: [shiftId], references: [id])
+  details       TransactionDetail[]
+  kitchenTicket KitchenTicket?
+  createdAt     DateTime            @default(now())
+}
+
+model TransactionDetail {
+  id            Int         @id @default(autoincrement())
+  transactionId Int
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  productName   String
+  qty           Int
+  unitPrice     Int
+  modifiersText String?
+  subtotal      Int
+}
+
+model KitchenTicket {
+  id            Int         @id @default(autoincrement())
+  transactionId Int         @unique
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  status        String      @default("WAITING")
+  createdAt     DateTime    @default(now())
+}

@@ -1,0 +1,8 @@
+{
+  "name": "tepas-pos-monolith",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "cd backend && npm install --include=dev && npm run db:generate && npm run db:push && npm run db:seed && cd ../frontend && npm install --include=dev && npm run build",
+    "start": "npm start --prefix backend"
+  }
+}
